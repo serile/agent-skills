@@ -28,9 +28,9 @@ Create tasks only when the user asks for them.
    - The guide's size rule makes it a checklist item and an unfinished task (backlog, todo or processing) covers it: offer to add it there (section 4).
    - The size rule makes it too big: suggest a split. Create a parent and child tasks only when the user says so.
 3. Set the state from the user's words with the guide's state rules. If the words do not settle it, ask one question: is this for this week?
-4. Draft the title, body (the guide's template), type, priority, state and parent. Do not ask for or set an assignee; Hub assigns the creator.
+4. Draft the title, body (the guide's template), type, priority, state and parent. Do not ask for an assignee: the task goes to the user (step 6).
 5. Show the draft as a table (project, title, type, priority, state, parent) with the body below it, and wait for a yes.
-6. Call `create_task(title, body, type, priority, state, requestKey: title)`. Always pass `state`: without it Hub files the task as intake, which its board hides. For a child task, then call `update_task(task, parent)`. Reply with each key, title and URL.
+6. Call `create_task(title, body, type, priority, state, requestKey: title)`. Always pass `state`: without it Hub files the task as intake, which its board hides. Then call `update_task(task, assignees: ["me"])`, adding `parent` for a child task: `create_task` leaves the assignee empty, and the weekly report reads tasks by assignee. If Hub refuses `"me"`, find the user in `members` as in section 5, step 1, and pass that id. Reply with each key, title and URL.
 
 ## 3. Change a task's state
 

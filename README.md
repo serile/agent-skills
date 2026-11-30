@@ -92,7 +92,7 @@ The weekly review reads your commits in the repo you start the agent in, the git
 
 ### Default permissions
 
-Without asking, the agent changes a task's state when your words settle it. It asks before creating a task or adding a checklist item to an existing one, and when a state change takes judgment, such as whether a production deploy is still to come. The weekly review shows the whole plan and changes nothing until you say yes; it only reads git history. It never sets assignees; Hub assigns whoever creates the task.
+Without asking, the agent changes a task's state when your words settle it. It asks before creating a task or adding a checklist item to an existing one, and when a state change takes judgment, such as whether a production deploy is still to come. The weekly review shows the whole plan and changes nothing until you say yes; it only reads git history. It assigns each task it creates to you, since Hub creates tasks without an assignee, and never assigns anyone else.
 
 ### Language
 
