@@ -5,6 +5,7 @@ Agent skills for Claude Code, Codex and other coding agents, installed with the 
 | Skill | What it does |
 |---|---|
 | [`milestone`](skills/milestone/SKILL.md) | Runs multi-session, multi-repo work from one set of project docs split into milestones, with Orca workers doing the implementation |
+| [`task-flow`](skills/task-flow/SKILL.md) | Creates Project Hub tasks and moves them through their states, so each person's weekly report reads straight from the task board |
 
 ## milestone
 
@@ -56,6 +57,41 @@ The skill is written in English. Project docs and briefs are written in the lang
 ### Default permissions
 
 Without asking, the agent commits and pushes on the project's feature branch once the done criteria pass, and commits the project docs. When you close a milestone with `end`, it removes that milestone's merged worktrees and their local branches (including the starting branches Orca creates with each worktree); remote branches stay. It asks before merging into default branches, opening PRs, deploying to production, creating repos or changing external services. See section 4 of [SKILL.md](skills/milestone/SKILL.md).
+
+## task-flow
+
+For teams that run their weekly report from Project Hub tasks: what each person finished last week and what they take on this week. The skill creates tasks and moves them through their states; the rules for a task (states, size, assignee, title, body) live in Hub's task writing guide, which the skill reads on every run. Change the rules there, not in the skill.
+
+### Requirements
+
+- The Project Hub MCP server (`mph`) connected to your agent.
+
+### Install
+
+```bash
+npx skills add serile/agent-skills --skill task-flow -g
+```
+
+Update with `npx skills update task-flow -g`.
+
+### Usage
+
+Ask in your own words, or run `/task-flow`:
+
+```text
+리뷰 위젯에 별점 필터 넣는 작업 만들어줘     create a task: checks for duplicates, asks whether it is for this week, shows a draft
+RVA-8 시작할게                            started → processing
+RVA-8 끝났어                              finished → done if a production deploy is still to come, otherwise complete
+CCC-25 운영 반영됐어                       live in production → complete
+```
+
+### Default permissions
+
+Without asking, the agent changes a task's state when your words settle it. It asks before creating a task or adding a checklist item to an existing one, and when a state change takes judgment, such as whether a production deploy is still to come. It never sets assignees; Hub assigns whoever creates the task.
+
+### Language
+
+The skill is written in English. It talks to you, and writes task titles and bodies, in the language you work in.
 
 ## License
 
