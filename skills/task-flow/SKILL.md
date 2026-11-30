@@ -1,6 +1,6 @@
 ---
 name: task-flow
-description: Create Project Hub tasks and move them through their states with the mph MCP server, so each person's weekly report (done last week, doing this week) reads straight from the task board. Use when the user asks to create a task ("작업 만들어", "태스크 만들어줘", "create a task"), or says a task is planned for this week, started, finished, tested on the dev server, live in production or dropped ("RVA-8 시작할게", "CCC-25 끝났어", "운영 반영됐어", "이건 안 하기로 했어"). Not for other Hub documents such as research, meeting notes or decision records.
+description: Create Project Hub tasks and move them through their states with the mph MCP server, so each person's weekly report (done last week, doing this week) reads straight from the task board. Use when the user asks to create a task ("작업 만들어", "태스크 만들어줘", "create a task"), or says a task is planned for this week, started, finished, tested on the dev server, live in production or dropped ("RVA-8 시작할게", "CCC-25 끝났어", "운영 반영됐어", "이건 안 하기로 했어"), or asks to turn last week's work into tasks and plan this week ("지난주에 한 일 정리해서 태스크 작성하고 이번 주 할 일 정하자"). Not for other Hub documents such as research, meeting notes or decision records.
 ---
 
 # Task flow
@@ -54,3 +54,19 @@ Change a state only when the user says so, never on your own reading of the work
 
 1. Show the task and the line you will add, and wait for a yes.
 2. Call `doc_blocks(docId, section)` with the to-do heading of the guide's body template. Then call `add_text_block(type: "list", style: "todo", text, after: <the section's last item>)`. If the section holds only the template's empty item, fill that item with `update_block` instead.
+
+## 5. Sort out last week and plan this week
+
+Last week runs from last Monday 00:00 to this Monday 00:00, Seoul time (+0900). `members` and `writing_guide` return the same for every project, so pass any project key; the projects for tasks come from the evidence below.
+
+1. Find the user in `members` by the git user name or email of the repo you run in. If no single member matches, ask.
+2. Gather the evidence:
+   - Every task: `list_tasks(stage: "all")` with no `project`. Use the user's tasks for state changes and everyone's for overlap.
+   - The user's commits last week: the repo you run in, the git repos inside it, and repos its instruction files (`CLAUDE.md`, `AGENTS.md`, `CLAUDE.local.md`) point to. In each repo, run `git log --all --author=<that repo's git user.email> --since="<last Monday> 00:00 +0900" --until="<this Monday> 00:00 +0900"`; repos can use different accounts.
+3. Propose one table, grouped by project:
+   - An unfinished task of the user's (todo, processing, done or release) with evidence: its new state under the guide's state rules, with the commits as reason.
+   - Committed work no task covers: a new task, grouped by the guide's size rule, never one per commit, in the state the work reached. Check it against everyone's tasks as in section 2, step 2, and show any overlap with someone else's task in its row.
+   - Work no project fits: ask where it goes or whether to leave it out.
+   Below the table, list the repos you read and ask whether the user also worked elsewhere. Say once that work without commits (design, meetings, research) shows up only if it is in a task or the user names it.
+4. Ask what this week holds. Map each item to an existing task (backlog or intake moves to todo; todo and processing stay) or to a new task in todo.
+5. Show the whole plan and wait for a yes; that yes is the user saying so for every state change in it. Apply it with `update_task` and `create_task` (section 2, step 6), then reply with two lists: last week and this week.
