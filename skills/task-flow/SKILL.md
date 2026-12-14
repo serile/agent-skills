@@ -30,7 +30,7 @@ Create tasks only when the user asks for them.
 3. Set the state from the user's words with the guide's state rules. If the words do not settle it, ask one question: is this for this week?
 4. Draft the title, body (the guide's template), type, priority, state and parent. Do not ask for an assignee: the task goes to the user (step 6).
 5. Show the draft as a table (project, title, type, priority, state, parent) with the body below it, and wait for a yes.
-6. Call `create_task(title, body, type, priority, state, requestKey: title)`. Always pass `state`: without it Hub files the task as intake, which its board hides. Then call `update_task(task, assignees: ["me"])`, adding `parent` for a child task: `create_task` leaves the assignee empty, and the weekly report reads tasks by assignee. If Hub refuses `"me"`, find the user in `members` as in section 5, step 1, and pass that id. Reply with each key, title and URL.
+6. Call `create_task(title, body, type, priority, state, requestKey: title)`. Always pass `state`: without it Hub files the task as intake, which its board hides. Then call `update_task(task, assignees: ["me"])`, adding `parent` for a child task: `create_task` can leave the assignee empty or fill in someone else, and the weekly report reads tasks by assignee. If its reply shows a state other than the one you passed, set the state with `update_task` too. If Hub refuses `"me"`, find the user in `members` as in section 5, step 1, and pass that id. Reply with each key, title and URL.
 
 ## 3. Change a task's state
 
@@ -69,4 +69,5 @@ Last week runs from last Monday 00:00 to this Monday 00:00, Seoul time (+0900). 
    - Work no project fits: ask where it goes or whether to leave it out.
    Below the table, list the repos you read and ask whether the user also worked elsewhere. Say once that work without commits (design, meetings, research) shows up only if it is in a task or the user names it.
 4. Ask what this week holds. Map each item to an existing task (backlog or intake moves to todo; todo and processing stay) or to a new task in todo.
-5. Show the whole plan and wait for a yes; that yes is the user saying so for every state change in it. Apply it with `update_task` and `create_task` (section 2, step 6), then reply with two lists: last week and this week.
+5. Show the whole plan and wait for a yes; that yes is the user saying so for every state change in it. Apply it with `update_task` and `create_task` (section 2, step 6), then list each task you changed or created with its key, title and URL.
+6. End the reply with a summary the user can read out at the weekly report: two short lists, last week and this week. Group by project and give each piece of work one line, in plain words a teammate outside the work follows: what it does and where it stands (live in production, on the dev server, in progress, starting). Leave out task keys, commit and PR details, milestone numbers and internal names, and fold small items into their project's line. Give it in the reply only; do not post it anywhere.

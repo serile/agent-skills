@@ -85,14 +85,15 @@ RVA-8 끝났어                              finished → done if a production d
 CCC-25 운영 반영됐어                       live in production → complete
 지난주에 한 일 정리해서 태스크 작성하고 이번 주 할 일 정하자
                                           weekly review: proposes state changes and new tasks from your Hub tasks
-                                          and last week's commits, then plans this week
+                                          and last week's commits, plans this week, then sums up both weeks
+                                          in a few plain lines to read out at the weekly report
 ```
 
 The weekly review reads your commits in the repo you start the agent in, the git repos inside it, and repos its `CLAUDE.md`, `AGENTS.md` or `CLAUDE.local.md` point to. Work without commits (design, meetings, research) shows up only if it is already a task or you name it.
 
 ### Default permissions
 
-Without asking, the agent changes a task's state when your words settle it. It asks before creating a task or adding a checklist item to an existing one, and when a state change takes judgment, such as whether a production deploy is still to come. The weekly review shows the whole plan and changes nothing until you say yes; it only reads git history. It assigns each task it creates to you, since Hub creates tasks without an assignee, and never assigns anyone else.
+Without asking, the agent changes a task's state when your words settle it. It asks before creating a task or adding a checklist item to an existing one, and when a state change takes judgment, such as whether a production deploy is still to come. The weekly review shows the whole plan and changes nothing until you say yes; it only reads git history. It assigns each task it creates to you, since Hub can leave the assignee empty or fill in someone else, and never assigns anyone else.
 
 ### Language
 
