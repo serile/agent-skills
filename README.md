@@ -44,7 +44,7 @@ Update with `npx skills update milestone -g`, then rerun `/milestone setup` to b
 
 While a milestone runs, the coordinator keeps a one-page state board, `STATE.md`, in the milestone's output folder: the Orca Run ID, where the milestone is, which brief each worker runs and what it is waiting for, and the next step. It is overwritten, never appended, and deleted at `end`. `resume` rebinds the Run, rereads worker status and mail from Orca, and carries on from there.
 
-Orca closes a worker's terminal when it finishes, but a Codex worker's conversation stays in the list of your Codex app (ChatGPT, Codex desktop). Once the coordinator has read a Codex worker's report, it archives that conversation with `scripts/archive-codex-worker.py`, and `end` archives any the milestone left behind. `codex unarchive <id>` brings one back. A conversation you have already opened in the app is held by the app; archive or delete it there.
+Orca closes a worker's terminal when it finishes, but a Codex worker's conversation stays in the list of your Codex app (ChatGPT, Codex desktop). Once the coordinator has read a Codex worker's report, it deletes that conversation permanently with `scripts/close-codex-worker.py`, and `end` deletes any the milestone left behind. The report itself stays in the report file. Pass `--archive` to archive instead (`codex unarchive <id>` brings one back). A conversation you have already opened in the app is held by the app; delete it there.
 
 ### What stays on your machine
 

@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""끝난 Codex 워커의 대화를 Codex 에서 보관(archive)해 ChatGPT · Codex 앱 목록에서 치운다.
+"""끝난 Codex 워커의 대화를 Codex 에서 영구 삭제해 ChatGPT · Codex 앱 목록에서 치운다.
 
 Orca 는 worker_done 뒤 워커 터미널을 닫지만 Codex 대화 기록은 남아서 앱 목록에 계속 보인다.
 이 스크립트는 정리가 끝난(settled) Codex 워커만 골라 터미널을 바로 닫고(worker-release),
-워커의 첫 지시문에 들어 있는 Dispatch ID 로 대화를 찾아 `codex archive` 한다.
+워커의 첫 지시문에 들어 있는 Dispatch ID 로 대화를 찾아 `codex delete` 한다.
+보고는 보고 파일과 Orca 메일에 남으므로 대화 기록이 없어도 조정자가 잃는 것은 없다.
 
-  archive-codex-worker.py --dispatch <id> [--dispatch <id> …]   워커 하나씩
-  archive-codex-worker.py --run <run_id>                        그 Run 의 끝난 Codex 워커 전부
-  --delete                                                      보관 대신 영구 삭제 (codex delete)
+  close-codex-worker.py --dispatch <id> [--dispatch <id> …]   워커 하나씩
+  close-codex-worker.py --run <run_id>                        그 Run 의 끝난 Codex 워커 전부
+  --archive                                                   삭제 대신 보관 (codex unarchive 로 되돌릴 수 있다)
 
-Codex 앱에서 사용자가 이미 연 대화는 앱이 붙잡고 있어서 CLI 로 보관할 수 없다. 그때는 그렇다고 알린다.
-종료 코드: 0 = 전부 처리했거나 건너뜀, 1 = 보관하지 못한 대화가 있음, 2 = 실행 오류.
+Codex 앱에서 사용자가 이미 연 대화는 앱이 붙잡고 있어서 CLI 로 지울 수 없다. 그때는 그렇다고 알린다.
+종료 코드: 0 = 전부 처리했거나 건너뜀, 1 = 지우지 못한 대화가 있음, 2 = 실행 오류.
 """
 
 import argparse
@@ -102,12 +103,15 @@ def is_worker_thread(path: Path, dispatch_id: str) -> bool:
     return False
 
 
-def find_threads(dispatch_id):
-    # 보관된 대화는 archived_sessions 로 옮겨지므로 sessions 만 보면 아직 남은 것만 나온다
-    root = codex_home() / "sessions"
+def find_threads(dispatch_id, include_archived: bool):
+    # 보관된 대화는 archived_sessions 로 옮겨진다. 보관할 때는 sessions 만, 지울 때는 보관된 것도 찾는다
+    home = codex_home()
+    paths = list((home / "sessions").glob("*/*/*/rollout-*.jsonl"))
+    if include_archived:
+        paths += list((home / "archived_sessions").glob("rollout-*.jsonl"))
     since = time.time() - SCAN_DAYS * 86400
     hits = []
-    for path in root.glob("*/*/*/rollout-*.jsonl"):
+    for path in paths:
         try:
             if path.stat().st_mtime < since:
                 continue
@@ -138,8 +142,8 @@ def held_by_app(cmd) -> bool:
     return bool(cmd) and ("ChatGPT.app" in cmd or "Codex.app" in cmd)
 
 
-def codex_remove(thread_id, delete: bool, wait: int):
-    args = ["codex", "delete", "--force", thread_id] if delete else ["codex", "archive", thread_id]
+def codex_remove(thread_id, archive: bool, wait: int):
+    args = ["codex", "archive", thread_id] if archive else ["codex", "delete", "--force", thread_id]
     deadline = time.time() + wait
     while True:
         out = subprocess.run(args, capture_output=True, text=True, timeout=60)
@@ -159,14 +163,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--dispatch", action="append", default=[], help="settled Codex worker Dispatch ID (repeatable)")
     p.add_argument("--run", help="every settled Codex worker of this Run")
-    p.add_argument("--delete", action="store_true", help="delete permanently instead of archiving")
+    p.add_argument("--archive", action="store_true", help="archive instead of deleting permanently")
     p.add_argument("--wait", type=int, default=20, help="seconds to wait for the worker terminal to let go")
     a = p.parse_args()
     if not a.dispatch and not a.run:
         p.error("give --dispatch or --run")
 
     ids = list(a.dispatch) + (run_dispatches(a.run) if a.run else [])
-    verb = "deleted" if a.delete else "archived"
+    verb = "archived" if a.archive else "deleted"
     failed = False
     for dispatch_id in dict.fromkeys(ids):
         info, err = worker_info(dispatch_id)
@@ -180,12 +184,12 @@ def main():
             continue
         # 자동 해제(약 2분 뒤)를 기다리지 않고 터미널을 바로 닫는다. 이미 닫혔으면 아무 일도 없다
         orca_json(["orchestration", "worker-release", "--dispatch", dispatch_id])
-        threads = find_threads(dispatch_id)
+        threads = find_threads(dispatch_id, include_archived=not a.archive)
         if not threads:
             print(f"{dispatch_id}: nothing to do (no Codex conversation left)")
             continue
         for thread_id in threads:
-            ok, msg = codex_remove(thread_id, a.delete, a.wait)
+            ok, msg = codex_remove(thread_id, a.archive, a.wait)
             if ok:
                 print(f"{dispatch_id}: {verb} {thread_id}")
             else:
